@@ -65,6 +65,32 @@ describe("mod file operations", () => {
     expect(await fs.pathExists(path.join(sandbox.root, "Plugins/upper.jar"))).toBe(false);
   });
 
+  it.skipIf(process.platform === "win32")(
+    "round-trips a POSIX filename with a backslash",
+    async () => {
+      const service = new ModService();
+      const file = "release\\candidate.jar";
+      const target = path.join(sandbox.root, "plugins", file);
+      await fs.outputFile(target, "plugin");
+
+      const listedPath = async (name: string) =>
+        (await service.listMods("instance")).mods.find((mod) => mod.file === name)?.path;
+
+      const initial = await listedPath(file);
+      expect(initial).toBe(`plugins/${file}`);
+      await service.toggleMod("instance", initial!);
+      expect(await fs.pathExists(target)).toBe(false);
+      expect(await fs.readFile(target + ".disabled", "utf8")).toBe("plugin");
+
+      const disabled = await listedPath(file + ".disabled");
+      expect(disabled).toBe(initial + ".disabled");
+      await service.toggleMod("instance", disabled!);
+      await service.deleteMod("instance", initial!);
+      expect(await fs.pathExists(target)).toBe(false);
+      expect(await fs.pathExists(target + ".disabled")).toBe(false);
+    }
+  );
+
   it.each([
     "../outside.jar",
     "plugins/../server.jar",

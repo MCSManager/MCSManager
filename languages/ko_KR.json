@@ -1759,7 +1759,7 @@
   "TXT_CODE_MOD_UPLOAD_NO_FOLDER": "폴더 업로드는 지원되지 않습니다. 파일 또는 아카이브를 선택해 주세요",
   "TXT_CODE_MOD_WIN_FILE_LOCK_DESC": "서버가 실행 중입니다. Windows에서는 파일이 잠겨 작업이 실패할 수 있습니다. 지연 작업 대기열에 추가하시겠습니까?",
   "TXT_CODE_MOD_WIN_FILE_LOCK_TITLE": "Windows 파일 잠금 경고",
-  "TXT_CODE_MOD_WIN_RUNNING_ALERT": "서버가 실행 중입니다. Windows에서는 파일이 잠겨 작업이 실패할 수 있습니다. 서버를 먼저 중지하거나 작업을 지연 작업 대기열에 추가하는 것이 좋습니다.",
+  "TXT_CODE_MOD_WIN_RUNNING_ALERT": "서버가 실행 중입니다. Windows에서 JAR 파일이 잠길 수 있습니다. 작업이 실패하면 서버를 중지한 뒤 다시 시도하세요.",
   "TXT_CODE_MimBB1Ea": "컨테이너에 레이블 전달",
   "TXT_CODE_NAME": "이름",
   "TXT_CODE_NO_TRANSFER_TASK": "전송 작업 없음",

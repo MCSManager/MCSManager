@@ -39,7 +39,7 @@ const { getMetaOrRouteValue } = useLayoutCardTools(props.card);
 const instanceId = getMetaOrRouteValue("instanceId");
 const daemonId = getMetaOrRouteValue("daemonId");
 
-const { isRunning: isInstanceRunning } = useInstanceInfo({
+const { instanceInfo, isRunning: isInstanceRunning } = useInstanceInfo({
   instanceId,
   daemonId,
   autoRefresh: true
@@ -47,6 +47,10 @@ const { isRunning: isInstanceRunning } = useInstanceInfo({
 
 const activeKey = ref(TAB_KEY_MODS);
 const headerSearchQuery = ref("");
+const isWindows = computed(() => {
+  const config = instanceInfo.value?.config;
+  return config?.crlf === 2 || /^[a-z]:[\\/]|^\\\\/i.test(config?.cwd ?? "");
+});
 
 watch(
   () => isInstanceRunning.value,
@@ -405,6 +409,14 @@ onMounted(async () => {
                   </div>
                 </div>
               </div>
+
+              <a-alert
+                v-if="isWindows && isInstanceRunning && activeKey !== TAB_KEY_DOWNLOAD"
+                type="warning"
+                class="mb-4"
+                show-icon
+                :message="t('TXT_CODE_MOD_WIN_RUNNING_ALERT')"
+              />
 
               <a-tabs
                 v-model:activeKey="activeKey"

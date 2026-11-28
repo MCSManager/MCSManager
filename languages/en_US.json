@@ -1759,7 +1759,7 @@
   "TXT_CODE_MOD_UPLOAD_NO_FOLDER": "Folder upload is not supported, please select files or archives",
   "TXT_CODE_MOD_WIN_FILE_LOCK_DESC": "The server is running. On Windows, files may be locked, causing operations to fail. Add to deferred task queue?",
   "TXT_CODE_MOD_WIN_FILE_LOCK_TITLE": "Windows File Lock Warning",
-  "TXT_CODE_MOD_WIN_RUNNING_ALERT": "The server is running. On Windows, files may be locked, causing operations to fail. It is recommended to stop the server first or add operations to the deferred task queue.",
+  "TXT_CODE_MOD_WIN_RUNNING_ALERT": "The server is running. Windows may lock JAR files. If the operation fails, stop the server and try again.",
   "TXT_CODE_MimBB1Ea": "Pass labels to the container",
   "TXT_CODE_NAME": "Name",
   "TXT_CODE_NO_TRANSFER_TASK": "No transfer tasks",

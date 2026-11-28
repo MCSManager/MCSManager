@@ -16,6 +16,7 @@ const SUITES = [
   "user",
   "instance",
   "files",
+  "mods",
   "streams",
   "dataplane",
   "proxy_advanced",

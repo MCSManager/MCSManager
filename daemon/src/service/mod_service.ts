@@ -348,10 +348,13 @@ export class ModService {
     );
     const possibleDirs = ["mods", "plugins", "Mods", "Plugins"];
     const parts = fileName.split("/");
+    const isWindows = process.platform === "win32";
     if (
       parts.length > 2 ||
       (parts.length === 2 && !possibleDirs.includes(parts[0])) ||
-      !parts.every((part) => part && part !== "." && part !== ".." && !part.includes("\\"))
+      parts.some(
+        (part) => !part || part === "." || part === ".." || (isWindows && /[\\:]/.test(part))
+      )
     ) {
       throw new Error("Invalid file name");
     }
