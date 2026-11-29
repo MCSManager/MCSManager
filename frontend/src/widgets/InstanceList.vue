@@ -282,7 +282,7 @@ const loadMoreInstances = async (daemonId: string) => {
 
 const handleQueryInstance = throttle(async () => {
   selectedInstance.value = [];
-  await initInstancesData();
+  await initInstancesData(true);
 }, 600);
 
 const toAppDetailPage = (daemonId: string, instanceId: string) => {
