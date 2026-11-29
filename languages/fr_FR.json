@@ -1759,7 +1759,7 @@
   "TXT_CODE_MOD_UPLOAD_NO_FOLDER": "L'envoi de dossiers n'est pas pris en charge, veuillez sélectionner des fichiers ou archives",
   "TXT_CODE_MOD_WIN_FILE_LOCK_DESC": "Le serveur est en cours d'exécution. Sous Windows, les fichiers peuvent être verrouillés, entraînant l'échec des opérations. Ajouter à la file des tâches différées ?",
   "TXT_CODE_MOD_WIN_FILE_LOCK_TITLE": "Avertissement de verrouillage de fichiers Windows",
-  "TXT_CODE_MOD_WIN_RUNNING_ALERT": "Le serveur est en cours d'exécution. Sous Windows, les fichiers peuvent être verrouillés, entraînant l'échec des opérations. Il est recommandé d'arrêter d'abord le serveur ou d'ajouter les opérations à la file des tâches différées.",
+  "TXT_CODE_MOD_WIN_RUNNING_ALERT": "Le serveur est en cours d’exécution. Windows peut verrouiller les fichiers JAR. Si l’opération échoue, arrêtez le serveur puis réessayez.",
   "TXT_CODE_MimBB1Ea": "Transmettre les étiquettes au conteneur",
   "TXT_CODE_NAME": "Nom",
   "TXT_CODE_NO_TRANSFER_TASK": "Aucune tâche de transfert",

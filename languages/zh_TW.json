@@ -1759,7 +1759,7 @@
   "TXT_CODE_MOD_UPLOAD_NO_FOLDER": "不支援目錄上傳，請選擇檔案或壓縮檔",
   "TXT_CODE_MOD_WIN_FILE_LOCK_DESC": "偵測到伺服器正在執行，Windows 系統下檔案可能被佔用導致操作失敗。是否將其加入稍後處理佇列？",
   "TXT_CODE_MOD_WIN_FILE_LOCK_TITLE": "Windows 檔案佔用提醒",
-  "TXT_CODE_MOD_WIN_RUNNING_ALERT": "偵測到伺服器正在執行，Windows 系統下檔案可能被佔用導致操作失敗。建議先停止伺服器，或將操作加入稍後處理佇列。",
+  "TXT_CODE_MOD_WIN_RUNNING_ALERT": "伺服器正在執行，Windows 可能會鎖定 JAR 檔案。如果操作失敗，請停止伺服器後再試一次。",
   "TXT_CODE_MimBB1Ea": "傳遞標籤到容器",
   "TXT_CODE_NAME": "名稱",
   "TXT_CODE_NO_TRANSFER_TASK": "暫無傳輸任務",

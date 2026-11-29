@@ -1759,7 +1759,7 @@
   "TXT_CODE_MOD_UPLOAD_NO_FOLDER": "Upload de pasta não suportado, selecione arquivos ou arquivos compactados",
   "TXT_CODE_MOD_WIN_FILE_LOCK_DESC": "O servidor está em execução. No Windows, os arquivos podem estar bloqueados, causando falhas nas operações. Adicionar à fila de tarefas adiadas?",
   "TXT_CODE_MOD_WIN_FILE_LOCK_TITLE": "Aviso de Bloqueio de Arquivo no Windows",
-  "TXT_CODE_MOD_WIN_RUNNING_ALERT": "O servidor está em execução. No Windows, os arquivos podem estar bloqueados, causando falhas nas operações. Recomenda-se parar o servidor primeiro ou adicionar operações à fila de tarefas adiadas.",
+  "TXT_CODE_MOD_WIN_RUNNING_ALERT": "O servidor está em execução. O Windows pode bloquear os arquivos JAR. Se a operação falhar, pare o servidor e tente novamente.",
   "TXT_CODE_MimBB1Ea": "Passar rótulos para o contêiner",
   "TXT_CODE_NAME": "Nome",
   "TXT_CODE_NO_TRANSFER_TASK": "Nenhuma tarefa de transferência",

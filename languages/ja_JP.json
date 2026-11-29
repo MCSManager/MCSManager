@@ -1759,7 +1759,7 @@
   "TXT_CODE_MOD_UPLOAD_NO_FOLDER": "フォルダのアップロードはサポートされていません。ファイルまたはアーカイブを選択してください",
   "TXT_CODE_MOD_WIN_FILE_LOCK_DESC": "サーバーが実行中です。Windowsではファイルがロックされ、操作が失敗する可能性があります。延期タスクキューに追加しますか？",
   "TXT_CODE_MOD_WIN_FILE_LOCK_TITLE": "Windowsファイルロック警告",
-  "TXT_CODE_MOD_WIN_RUNNING_ALERT": "サーバーが実行中です。Windowsではファイルがロックされ、操作が失敗する可能性があります。まずサーバーを停止するか、操作を延期タスクキューに追加することをお勧めします。",
+  "TXT_CODE_MOD_WIN_RUNNING_ALERT": "サーバーが実行中です。Windows では JAR ファイルがロックされる場合があります。操作に失敗したら、サーバーを停止してから再試行してください。",
   "TXT_CODE_MimBB1Ea": "コンテナにラベルを渡す",
   "TXT_CODE_NAME": "名前",
   "TXT_CODE_NO_TRANSFER_TASK": "転送タスクはありません",

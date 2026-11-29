@@ -2994,7 +2994,7 @@
   "TXT_CODE_MOD_UPLOAD_NO_FOLDER": "Das Hochladen von Ordnern wird nicht unterstützt. Bitte wählen Sie Dateien oder Archive aus",
   "TXT_CODE_MOD_WIN_FILE_LOCK_DESC": "Der Server läuft. \nUnter Windows können Dateien gesperrt sein, was dazu führt, dass Vorgänge fehlschlagen. \nZur Warteschlange für verzögerte Aufgaben hinzufügen?",
   "TXT_CODE_MOD_WIN_FILE_LOCK_TITLE": "Windows-Dateisperrwarnung",
-  "TXT_CODE_MOD_WIN_RUNNING_ALERT": "Der Server läuft. \nUnter Windows können Dateien gesperrt sein, was dazu führt, dass Vorgänge fehlschlagen. \nEs wird empfohlen, zuerst den Server zu stoppen oder Vorgänge zur Warteschlange für verzögerte Aufgaben hinzuzufügen.",
+  "TXT_CODE_MOD_WIN_RUNNING_ALERT": "Der Server läuft. Windows kann JAR-Dateien sperren. Falls die Aktion fehlschlägt, stoppe den Server und versuche es erneut.",
   "TXT_CODE_MimBB1Ea": "Geben Sie die Etiketten an den Behälter weiter",
   "TXT_CODE_NAME": "Name",
   "TXT_CODE_NO_TRANSFER_TASK": "Keine Transferaufgaben",

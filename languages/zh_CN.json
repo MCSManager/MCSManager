@@ -1759,7 +1759,7 @@
   "TXT_CODE_MOD_UPLOAD_NO_FOLDER": "不支持上传文件夹，请选择文件或压缩包",
   "TXT_CODE_MOD_WIN_FILE_LOCK_DESC": "检测到服务器正在运行，Windows 系统下文件可能被占用导致操作失败。是否将其加入稍后处理队列？",
   "TXT_CODE_MOD_WIN_FILE_LOCK_TITLE": "Windows 文件占用提醒",
-  "TXT_CODE_MOD_WIN_RUNNING_ALERT": "检测到服务器正在运行，Windows 系统下文件可能被占用导致操作失败。建议先停止服务器，或将操作加入稍后处理队列。",
+  "TXT_CODE_MOD_WIN_RUNNING_ALERT": "服务器正在运行，Windows 可能会锁定 JAR 文件。如果操作失败，请停服后重试。",
   "TXT_CODE_MimBB1Ea": "传递标签到容器",
   "TXT_CODE_NAME": "名称",
   "TXT_CODE_NO_TRANSFER_TASK": "暂无传输任务",

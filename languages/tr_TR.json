@@ -1759,7 +1759,7 @@
   "TXT_CODE_MOD_UPLOAD_NO_FOLDER": "Klasör yüklemesi desteklenmiyor, lütfen dosya veya arşiv seçin",
   "TXT_CODE_MOD_WIN_FILE_LOCK_DESC": "Sunucu çalışıyor. Windows'ta dosyalar kilitli olabilir, bu da işlemlerin başarısız olmasına neden olabilir. Ertelenmiş görev kuyruğuna eklensin mi?",
   "TXT_CODE_MOD_WIN_FILE_LOCK_TITLE": "Windows Dosya Kilidi Uyarısı",
-  "TXT_CODE_MOD_WIN_RUNNING_ALERT": "Sunucu çalışıyor. Windows'ta dosyalar kilitli olabilir, bu da işlemlerin başarısız olmasına neden olabilir. Önce sunucuyu durdurmanız veya işlemleri ertelenmiş görev kuyruğuna eklemeniz önerilir.",
+  "TXT_CODE_MOD_WIN_RUNNING_ALERT": "Sunucu çalışıyor. Windows JAR dosyalarını kilitleyebilir. İşlem başarısız olursa sunucuyu durdurup yeniden deneyin.",
   "TXT_CODE_MimBB1Ea": "Etiketleri konteynere geçir",
   "TXT_CODE_NAME": "Ad",
   "TXT_CODE_NO_TRANSFER_TASK": "Aktarım görevi yok",
