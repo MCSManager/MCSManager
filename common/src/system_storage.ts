@@ -5,9 +5,9 @@ export default class StorageSubsystem {
   public static readonly DATA_PATH = path.normalize(path.join(process.cwd(), "data"));
   public static readonly INDEX_PATH = path.normalize(path.join(process.cwd(), "data", "index"));
 
-  private checkFileName(name: string) {
-    if (!name) return false;
-    const blackList = ["\\", "/", ".."];
+  public checkFileName(name: string) {
+    if (typeof name !== "string" || !name) return false;
+    const blackList = ["\\", "/", "..", "\0"];
     for (const ch of blackList) {
       if (name.includes(ch)) return false;
     }
@@ -116,6 +116,8 @@ export default class StorageSubsystem {
    * Delete an identifier instance of the specified type through the class definition
    */
   public delete(category: string, uuid: string) {
+    if (!this.checkFileName(uuid))
+      throw new Error(`UUID ${uuid} does not conform to specification`);
     const filePath = path.join(StorageSubsystem.DATA_PATH, category, `${uuid}.json`);
     if (!fs.existsSync(filePath)) return;
     fs.removeSync(filePath);

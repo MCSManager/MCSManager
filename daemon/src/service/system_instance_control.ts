@@ -44,6 +44,16 @@ interface IScheduleJob {
   cancel: Function;
 }
 
+function validateTaskName(key: string, name: unknown) {
+  if (
+    typeof name !== "string" ||
+    !FileManager.checkFileName(name) ||
+    !StorageSubsystem.checkFileName(`${key}_${name}`)
+  ) {
+    throw new Error($t("TXT_CODE_system_instance_control.illegalName"));
+  }
+}
+
 // @Entity
 // Schedule task configuration data entity class
 class TaskConfig implements IScheduleTask {
@@ -103,6 +113,7 @@ class InstanceControlSubsystem {
 
   public registerScheduleJob(task: IScheduleTask, needStore = true) {
     const key = `${task.instanceUuid}`;
+    validateTaskName(key, task.name);
     if (!this.taskMap.has(key)) {
       this.taskMap.set(key, []);
     }
@@ -111,8 +122,6 @@ class InstanceControlSubsystem {
       throw new Error($t("TXT_CODE_system_instance_control.execLimit"));
     if (!this.checkTask(key, task.name))
       throw new Error($t("TXT_CODE_system_instance_control.existRepeatTask"));
-    if (!FileManager.checkFileName(task.name))
-      throw new Error($t("TXT_CODE_system_instance_control.illegalName"));
     if (task.actions?.length > 10) throw new Error($t("TXT_CODE_3e107108"));
     if (needStore)
       logger.info(
@@ -265,6 +274,7 @@ class InstanceControlSubsystem {
 
   public deleteScheduleTask(instanceUuid: string, name: string) {
     const key = `${instanceUuid}`;
+    validateTaskName(key, name);
     this.deleteTask(key, name);
   }
 

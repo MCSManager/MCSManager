@@ -12,6 +12,17 @@ import RemoteRequest from "../service/remote_command";
 import RemoteServiceSubsystem from "../service/remote_service";
 const router = new Router({ prefix: "/protected_schedule" });
 
+function validateTaskName(name: unknown): asserts name is string {
+  if (
+    typeof name !== "string" ||
+    !name ||
+    name.includes("\0") ||
+    FILENAME_BLACKLIST.some((ch) => name.includes(ch))
+  ) {
+    throw new Error($t("TXT_CODE_router.schedule.invalidName"));
+  }
+}
+
 // Routing permission verification middleware
 router.use(async (ctx, next) => {
   const instanceUuid = String(ctx.query.uuid);
@@ -63,11 +74,8 @@ router.post(
       const instanceUuid = String(ctx.query.uuid);
       const task = ctx.request.body;
 
-      // Scheduled task name needs file name format check
       const name = String(task.name);
-      FILENAME_BLACKLIST.forEach((ch) => {
-        if (name.includes(ch)) throw new Error($t("TXT_CODE_router.schedule.invalidName"));
-      });
+      validateTaskName(name);
 
       operationLogger.log("instance_task_create", {
         ...getOperationLoggerOperator(ctx),
@@ -104,7 +112,8 @@ router.delete(
     try {
       const daemonId = String(ctx.query.daemonId);
       const instanceUuid = String(ctx.query.uuid);
-      const name = String(ctx.query.task_name);
+      const name = ctx.query.task_name;
+      validateTaskName(name);
 
       operationLogger.log("instance_task_delete", {
         ...getOperationLoggerOperator(ctx),

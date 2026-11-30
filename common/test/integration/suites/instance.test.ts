@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { readdir } from "node:fs/promises";
 import path from "node:path";
 import {
   world,
@@ -49,6 +50,12 @@ const di = () => world.daemonId;
 const iu = () => world.instance.uuid!;
 const u1 = () => ({ cookie: world.u1.cookie!, token: world.u1.token! });
 const FIXTURE = path.join(__dirname, "../fixtures/test.mjs");
+
+const scheduleRequest = () => ({
+  path: "/protected_schedule",
+  ...u1(),
+  query: { daemonId: di(), uuid: iu() }
+});
 
 // Status codes (daemon instance entity):
 const STOPPED = 0;
@@ -152,6 +159,48 @@ describe("instance: lifecycle + config (bare, no network)", () => {
         "dispatch: DESIGN FOR SPEED, no network, ~1 min total; DO NOT include" +
         " quick_install/reinstall its (they download a ~52MB jar and block for minutes)"
     });
+  });
+
+  it.each([undefined, "", "nested/name", "nested\\name", "bad\0name"])(
+    "rejects a missing or invalid scheduled task name (%j) on delete",
+    async (task_name) => {
+      const request = scheduleRequest();
+      const result = await requestPanel({
+        ...request,
+        method: "DELETE",
+        query: { ...request.query, task_name }
+      });
+      expect(result.httpStatus).toBe(500);
+    }
+  );
+
+  it("deletes only the exact scheduled task, including its trailing space", async () => {
+    const request = scheduleRequest();
+    const taskDir = path.join(world.workDir, "daemon", "data", "TaskConfig");
+
+    for (const name of ["backup", "backup "]) {
+      const created = await requestPanel({
+        ...request,
+        method: "POST",
+        body: { name, type: 1, count: -1, time: "3600", actions: [] }
+      });
+      expect(created.data).toBe(true);
+    }
+    expect((await readdir(taskDir)).sort()).toEqual([
+      `${iu()}_backup .json`,
+      `${iu()}_backup.json`
+    ]);
+
+    const deleted = await requestPanel({
+      ...request,
+      method: "DELETE",
+      query: { ...request.query, task_name: "backup " }
+    });
+    expect(deleted.data).toBe(true);
+
+    const remaining = await requestPanel({ ...request, method: "GET" });
+    expect(remaining.data.map((task: { name: string }) => task.name)).toEqual(["backup"]);
+    expect(await readdir(taskDir)).toEqual([`${iu()}_backup.json`]);
   });
 
   it("low-priv instance_update by u1 (oe/ie/stopCommand/terminalOption)", async () => {

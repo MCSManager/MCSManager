@@ -90,3 +90,26 @@ describe("StorageSubsystem.list", () => {
     expect(StorageSubsystem.list("dummy_category")).toEqual(["valid-uuid"]);
   });
 });
+
+describe("StorageSubsystem.delete", () => {
+  it.each(["", "nested/name", "nested\\name", "name..suffix", "bad\0name"])(
+    "rejects an invalid identifier (%j) even if the file does not exist",
+    (uuid) => {
+      expect(() => StorageSubsystem.delete("dummy_category", uuid)).toThrow(
+        /does not conform to specification/
+      );
+    }
+  );
+
+  it("deletes only the exact identifier without trimming it", () => {
+    StorageSubsystem.store("dummy_category", "backup", { name: "kept" });
+    StorageSubsystem.store("dummy_category", "backup ", { name: "deleted" });
+
+    StorageSubsystem.delete("dummy_category", "backup ");
+
+    expect(StorageSubsystem.list("dummy_category")).toEqual(["backup"]);
+    expect(StorageSubsystem.load("dummy_category", DummyConfig, "backup")).toEqual({
+      name: "kept"
+    });
+  });
+});
