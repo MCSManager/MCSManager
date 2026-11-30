@@ -133,3 +133,4 @@ src/public/1.png
 */.idea/*
 
 .turbo
+.claude/settings.local.json
