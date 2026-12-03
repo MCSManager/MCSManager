@@ -98,6 +98,36 @@ const settle = async () => {
 };
 
 describe("Docker adapter exit state", () => {
+  it("waits for the initial resize before attaching", async () => {
+    let finishResize!: () => void;
+    container.resize = vi.fn(() => new Promise<void>((resolve) => (finishResize = resolve)));
+    const starting = new DockerProcessAdapter({});
+    const started = starting.start({ isTty: true, h: 24, w: 80 }, container);
+    try {
+      await settle();
+      expect(container.modem.dial).toHaveBeenCalledTimes(1);
+    } finally {
+      finishResize();
+      await started;
+      await starting.destroy();
+    }
+  });
+
+  it("reports startup failure even if its cleanup request also fails", async () => {
+    const resizeError = Object.assign(new Error("not running"), { statusCode: 409 });
+    container.resize = vi.fn().mockRejectedValue(resizeError);
+    container.kill.mockRejectedValue(disconnected());
+    container.inspect.mockRejectedValue(disconnected());
+    const starting = new DockerProcessAdapter({});
+    try {
+      await expect(starting.start({ isTty: true, h: 24, w: 80 }, container)).rejects.toBe(
+        resizeError
+      );
+    } finally {
+      await starting.destroy();
+    }
+  });
+
   it("finishes an auto-removed container when wait returns 404", async () => {
     callbacks[0](missing());
     await settle();

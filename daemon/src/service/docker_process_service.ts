@@ -698,14 +698,18 @@ export class DockerProcessAdapter extends EventEmitter implements IInstanceProce
 
       const { isTty, h, w } = param;
       if (isTty) {
-        this.container.resize({ h, w });
+        await this.container.resize({ h, w });
       }
 
       this.pid = this.container.id;
       await this.attachStream();
       this.watchExit();
     } catch (error: any) {
-      this.kill();
+      try {
+        await this.kill();
+      } catch (cleanupError) {
+        logger.warn(`Failed to stop Docker container after startup failed: ${cleanupError}`);
+      }
       throw error;
     }
   }
