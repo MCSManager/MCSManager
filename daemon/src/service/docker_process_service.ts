@@ -677,6 +677,7 @@ export class DockerProcessAdapter extends EventEmitter implements IInstanceProce
   private reconnectTimer?: NodeJS.Timeout;
   private reconnecting = false;
   private stopping = false;
+  private destroyed = false;
   private exitEmitted = false;
   private waitActive = false;
   public container?: Docker.Container;
@@ -697,14 +698,18 @@ export class DockerProcessAdapter extends EventEmitter implements IInstanceProce
 
       const { isTty, h, w } = param;
       if (isTty) {
-        this.container.resize({ h, w });
+        await this.container.resize({ h, w });
       }
 
       this.pid = this.container.id;
       await this.attachStream();
       this.watchExit();
     } catch (error: any) {
-      this.kill();
+      try {
+        await this.kill();
+      } catch (cleanupError) {
+        logger.warn(`Failed to stop Docker container after startup failed: ${cleanupError}`);
+      }
       throw error;
     }
   }
@@ -725,11 +730,28 @@ export class DockerProcessAdapter extends EventEmitter implements IInstanceProce
   public async kill(s?: string) {
     this.stopping = true;
     this.clearReconnectTimer();
-    await this.container?.kill();
+    try {
+      await this.container?.kill();
+    } catch (error: any) {
+      if (error?.statusCode === 404) {
+        await this.handleContainerExit(0);
+        return true;
+      }
+      try {
+        if (!(await this.isContainerRunning())) return true;
+      } catch {
+        // A failed state query does not prove that the container exited.
+      }
+      this.stopping = false;
+      this.scheduleReconnect(3000);
+      throw error;
+    }
+    this.watchExit();
     return true;
   }
 
   public async destroy() {
+    this.destroyed = true;
     this.stopping = true;
     this.clearReconnectTimer();
     this.closeStream();
@@ -769,7 +791,7 @@ export class DockerProcessAdapter extends EventEmitter implements IInstanceProce
   }
 
   private scheduleReconnect(delay = 2000) {
-    if (this.stopping || this.exitEmitted || this.reconnectTimer) return;
+    if (this.destroyed || this.exitEmitted || this.reconnectTimer) return;
     this.reconnectTimer = setTimeout(() => {
       this.reconnectTimer = undefined;
       void this.reconnect();
@@ -782,50 +804,64 @@ export class DockerProcessAdapter extends EventEmitter implements IInstanceProce
   }
 
   private async reconnect() {
-    if (this.reconnecting || this.stopping || this.exitEmitted) return;
+    if (this.reconnecting || this.destroyed || this.exitEmitted) return;
     this.reconnecting = true;
     try {
+      if (!(await this.isContainerRunning())) return;
       await this.attachStream();
       this.watchExit();
-    } catch (error) {
-      this.scheduleReconnect(3000);
+    } catch (error: any) {
+      if (error?.statusCode === 404) await this.handleContainerExit(0);
+      else this.scheduleReconnect(3000);
     } finally {
       this.reconnecting = false;
     }
   }
 
   private watchExit() {
-    if (!this.container || this.waitActive || this.exitEmitted) return;
+    if (!this.container || this.waitActive || this.destroyed || this.exitEmitted) return;
     this.waitActive = true;
     this.container.wait((error, result) => {
       this.waitActive = false;
       if (this.exitEmitted) return;
       if (error) {
-        void this.handleWaitError();
+        void this.handleWaitError(error);
         return;
       }
       void this.handleContainerExit(result?.StatusCode ?? 0);
     });
   }
 
-  private async handleWaitError() {
-    if (!this.container || this.exitEmitted) return;
+  private async isContainerRunning(): Promise<boolean> {
+    if (!this.container || this.destroyed || this.exitEmitted) return false;
     try {
       const info = await this.container.inspect();
-      if (info.State?.Running) {
-        if (!this.stopping) this.scheduleReconnect();
-        else setTimeout(() => this.watchExit(), 3000);
-      } else {
-        await this.handleContainerExit(info.State?.ExitCode ?? 0);
-      }
-    } catch (error) {
-      if (!this.stopping) this.scheduleReconnect(3000);
-      else await this.handleContainerExit(0);
+      if (info.State?.Running) return true;
+      await this.handleContainerExit(info.State?.ExitCode ?? 0);
+      return false;
+    } catch (error: any) {
+      if (error?.statusCode !== 404) throw error;
+      // AutoRemove containers may disappear before wait or inspect completes.
+      await this.handleContainerExit(0);
+      return false;
+    }
+  }
+
+  private async handleWaitError(error: any) {
+    if (this.destroyed || this.exitEmitted) return;
+    if (error?.statusCode === 404) {
+      await this.handleContainerExit(0);
+      return;
+    }
+    try {
+      if (await this.isContainerRunning()) this.scheduleReconnect();
+    } catch {
+      this.scheduleReconnect(3000);
     }
   }
 
   private async handleContainerExit(code: number) {
-    if (this.exitEmitted) return;
+    if (this.destroyed || this.exitEmitted) return;
     this.exitEmitted = true;
     this.clearReconnectTimer();
     this.closeStream();

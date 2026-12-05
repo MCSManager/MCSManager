@@ -222,12 +222,13 @@ async function detectDocker(): Promise<boolean> {
 }
 
 // Mirror the container options of SetupDockerContainer (TTY + open stdin), but
-// with AutoRemove disabled so the test can prove the adapter itself removes the
-// container on exit.
+// AutoRemove is disabled by default to verify adapter-owned cleanup; the exit
+// race regression enables it to match production containers.
 async function startFixtureContainer(
   docker: Docker,
   workspace: string,
-  labelUuid: string
+  labelUuid: string,
+  autoRemove = false
 ): Promise<Docker.Container> {
   fs.copyFileSync(FIXTURE_APP, path.join(workspace, "test.mjs"));
   const container = await docker.createContainer({
@@ -241,7 +242,7 @@ async function startFixtureContainer(
     StdinOnce: false,
     WorkingDir: "/data",
     Labels: { "mcsmanager.instance.uuid": labelUuid },
-    HostConfig: { Binds: [`${workspace}:/data`] }
+    HostConfig: { Binds: [`${workspace}:/data`], AutoRemove: autoRemove }
   });
   await container.start();
   return container;
@@ -345,7 +346,9 @@ describe("Docker console reconnect after transport loss (simulated daemon restar
 
   it("re-arms the exit watcher after the reconnect", async () => {
     if (!started) return;
-    const exited = new Promise<any>((resolve) => adapter.once("exit", (code: any) => resolve(code)));
+    const exited = new Promise<any>((resolve) =>
+      adapter.once("exit", (code: any) => resolve(code))
+    );
     await expectRoundTrip(adapter, out, "exit", "BYE", 15000);
     const code = await Promise.race([exited, sleep(20000).then(() => "timeout")]);
     expect(code).toBe(0);
@@ -354,6 +357,58 @@ describe("Docker console reconnect after transport loss (simulated daemon restar
       20000,
       "container removed after exit"
     );
+  }, 60000);
+});
+
+describe("Docker container removed during transport loss", () => {
+  const dockerIt = isLinux ? it : it.skip;
+  dockerIt("emits exit after an auto-removed container disappears during an outage", async () => {
+    if (!dockerOk) return;
+    const proxy = new DockerSocketProxy();
+    let containerId: string | undefined;
+    let adapter: any;
+    try {
+      const port = await proxy.listen();
+      const docker = new Docker({ protocol: "http", host: "127.0.0.1", port });
+      const workspace = path.join(tmpDir, "removed-workspace");
+      fs.mkdirpSync(workspace);
+      const container = await startFixtureContainer(
+        docker,
+        workspace,
+        `mcsm-removed-${Date.now()}`,
+        true
+      );
+      containerId = container.id;
+      adapter = new DockerProcessAdapter({} as any);
+      await adapter.start({ isTty: true, h: 24, w: 80 }, container);
+      const exitCodes: number[] = [];
+      adapter.on("exit", (code: number) => exitCodes.push(code));
+
+      const outage = proxy.simulateDaemonRestart(2500);
+      const direct = new Docker({ socketPath: DOCKER_SOCKET }).getContainer(containerId);
+      await direct.kill();
+      await waitFor(
+        async () => {
+          try {
+            await direct.inspect();
+            return false;
+          } catch (error: any) {
+            return error.statusCode === 404;
+          }
+        },
+        10000,
+        "AutoRemove completed"
+      );
+      await outage;
+      await waitFor(() => exitCodes.length > 0, 15000, "removed container emitted exit");
+      expect(exitCodes).toEqual([0]);
+      await expect(adapter.kill()).resolves.toBe(true);
+      expect(exitCodes).toEqual([0]);
+    } finally {
+      await adapter?.destroy();
+      await forceRemoveById(containerId);
+      proxy.close();
+    }
   }, 60000);
 });
 
@@ -418,14 +473,20 @@ describe("Docker console after a real Docker daemon restart (live)", () => {
     );
 
     // live-restore must have kept the container alive across the restart.
-    await waitFor(() => containerRunning(container), 30000, "container survived the daemon restart");
+    await waitFor(
+      () => containerRunning(container),
+      30000,
+      "container survived the daemon restart"
+    );
 
     await expectRoundTrip(adapter, out, "sum 4 5", "SUM:9", 60000);
   }, 300000);
 
   it("emits exit and removes the container after the restart recovery", async () => {
     if (!started) return;
-    const exited = new Promise<any>((resolve) => adapter.once("exit", (code: any) => resolve(code)));
+    const exited = new Promise<any>((resolve) =>
+      adapter.once("exit", (code: any) => resolve(code))
+    );
     await expectRoundTrip(adapter, out, "exit", "BYE", 30000);
     const code = await Promise.race([exited, sleep(30000).then(() => "timeout")]);
     expect(code).toBe(0);
