@@ -81,6 +81,7 @@ const triggerDaemonUpdate = (uuid: string) => {
   const notes = daemonUpdateAvailable.value ? daemonUpdateNotes.value : undefined;
   Modal.confirm({
     title: t("TXT_CODE_AUTOUPDATE_DAEMON_BTN"),
+    centered: true,
     content: notes
       ? h("div", [
           h("p", prompt),
@@ -91,7 +92,8 @@ const triggerDaemonUpdate = (uuid: string) => {
               "aria-label": t("TXT_CODE_AUTOUPDATE_WEB_NOTES"),
               tabindex: 0,
               style: {
-                maxHeight: "min(40vh, 20rem)",
+                // Leave room for the confirmation message and footer on short screens.
+                maxHeight: "clamp(3rem, calc(100dvh - 21rem), min(40vh, 20rem))",
                 overflowY: "auto",
                 overflowWrap: "anywhere",
                 whiteSpace: "pre-wrap"
@@ -253,6 +255,7 @@ const nodeOperations = computed(() =>
     },
     {
       title: t("TXT_CODE_AUTOUPDATE_DAEMON_BTN"),
+    centered: true,
       icon: CloudUploadOutlined,
       click: (item: ComputedNodeInfo) => {
         triggerDaemonUpdate(item.uuid);
