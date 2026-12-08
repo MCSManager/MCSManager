@@ -92,8 +92,12 @@ const triggerDaemonUpdate = (uuid: string) => {
               "aria-label": t("TXT_CODE_AUTOUPDATE_WEB_NOTES"),
               tabindex: 0,
               style: {
-                // Leave room for the confirmation message and footer on short screens.
-                maxHeight: "clamp(3rem, calc(100dvh - 21rem), min(40vh, 20rem))",
+                // Reserve room for the footer and snap to full lines where supported.
+                lineHeight: "22px",
+                maxHeight: [
+                  "clamp(3rem, calc(100dvh - 21rem), min(40vh, 20rem))",
+                  "round(down, clamp(3rem, calc(100dvh - 21rem), min(40vh, 20rem)), 22px)"
+                ],
                 overflowY: "auto",
                 overflowWrap: "anywhere",
                 whiteSpace: "pre-wrap"
@@ -255,7 +259,6 @@ const nodeOperations = computed(() =>
     },
     {
       title: t("TXT_CODE_AUTOUPDATE_DAEMON_BTN"),
-    centered: true,
       icon: CloudUploadOutlined,
       click: (item: ComputedNodeInfo) => {
         triggerDaemonUpdate(item.uuid);
