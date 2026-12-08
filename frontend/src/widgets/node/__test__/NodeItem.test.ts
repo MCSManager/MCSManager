@@ -189,11 +189,29 @@ describe("NodeItem.vue daemon update affordances", () => {
 
       const dialogs = document.body.querySelectorAll(".ant-modal-confirm");
       const dialog = dialogs.item(dialogs.length - 1);
-      expect(dialog?.querySelector("pre[role=region] > code")?.textContent).toBe(expected);
+      expect(dialog?.querySelector("[role=region] p")?.textContent).toBe(expected);
       expect(dialog?.textContent).not.toContain(unexpected);
       expect(mocks.upgradeDaemonExecute).not.toHaveBeenCalled();
     }
   );
+
+  it("renders Markdown headings and bullets without links or images", async () => {
+    mocks.daemonUpgradeInfoExecute.mockResolvedValue({
+      value: daemonUpgradeInfo({
+        onlineNotes:
+          "### Changes\n\n- Fixed update layout.\n- [Details](https://example.com)\n\n![Remote image](https://example.com/image.png)"
+      })
+    });
+    await mountNodeItem();
+    await findUpdateBtn()!.find("span.btn").trigger("click");
+    await flushPromises();
+
+    const regions = document.body.querySelectorAll(".ant-modal-confirm [role=region]");
+    const notes = regions.item(regions.length - 1);
+    expect(notes?.querySelector("h3")?.textContent).toBe("Changes");
+    expect(notes?.querySelectorAll("li")).toHaveLength(2);
+    expect(notes?.querySelector("a, img")).toBeNull();
+  });
 
   it("leaves the update button uncolored when no update is available", async () => {
     mocks.daemonUpgradeInfoExecute.mockResolvedValue({
