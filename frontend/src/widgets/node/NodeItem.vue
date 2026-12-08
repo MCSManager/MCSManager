@@ -30,7 +30,7 @@ import {
   SettingOutlined
 } from "@ant-design/icons-vue";
 import { message, Modal } from "ant-design-vue";
-import { computed, defineProps, onMounted, ref, watch, type FunctionalComponent } from "vue";
+import { computed, defineProps, h, onMounted, ref, watch, type FunctionalComponent } from "vue";
 import NodeDetailDialog from "./NodeDetailDialog.vue";
 
 const nodeDetailDialog = ref<InstanceType<typeof NodeDetailDialog>>();
@@ -77,9 +77,30 @@ const tryConnectNode = async (uuid: string, showMsg = true) => {
 // Self-update the daemon: download the latest package and overlay it. The new
 // build only takes effect after a manual daemon restart (no auto-restart).
 const triggerDaemonUpdate = (uuid: string) => {
+  const prompt = t("TXT_CODE_AUTOUPDATE_DAEMON_CONFIRM");
+  const notes = daemonUpdateAvailable.value ? daemonUpdateNotes.value : undefined;
   Modal.confirm({
     title: t("TXT_CODE_AUTOUPDATE_DAEMON_BTN"),
-    content: t("TXT_CODE_AUTOUPDATE_DAEMON_CONFIRM"),
+    content: notes
+      ? h("div", [
+          h("p", prompt),
+          h(
+            "div",
+            {
+              role: "region",
+              "aria-label": t("TXT_CODE_AUTOUPDATE_WEB_NOTES"),
+              tabindex: 0,
+              style: {
+                maxHeight: "min(40vh, 20rem)",
+                overflowY: "auto",
+                overflowWrap: "anywhere",
+                whiteSpace: "pre-wrap"
+              }
+            },
+            notes
+          )
+        ])
+      : prompt,
     okText: t("TXT_CODE_AUTOUPDATE_BTN_OK"),
     cancelText: t("TXT_CODE_AUTOUPDATE_BTN_CANCEL"),
     onOk: async () => {
@@ -118,14 +139,12 @@ const daemonUpdateNotes = computed(() =>
   pickLocalizedNotes(daemonUpgradeInfo.value?.onlineNotes, getCurrentLang())
 );
 
-// Tooltip shown on the top-right "Update Daemon" button when a newer version is
-// available: the online version number followed by its release notes.
+// Keep the tooltip short so it cannot cover the update button.
 const daemonUpdateTip = computed(() => {
   if (!daemonUpdateAvailable.value) return undefined;
-  const tip = t("TXT_CODE_AUTOUPDATE_DAEMON_UPDATE_TIP", {
+  return t("TXT_CODE_AUTOUPDATE_DAEMON_UPDATE_TIP", {
     v: daemonUpgradeInfo.value?.onlineVersion ?? ""
   });
-  return daemonUpdateNotes.value ? `${tip}\n${daemonUpdateNotes.value}` : tip;
 });
 
 const refreshDaemonUpgradeInfo = async () => {
@@ -239,7 +258,7 @@ const nodeOperations = computed(() =>
         triggerDaemonUpdate(item.uuid);
       },
       condition: () => remoteNode.value!.available,
-      // Yellow icon + version/notes tooltip when the manifest advertises a
+      // Yellow icon + version tooltip when the manifest advertises a
       // newer daemon version.
       warning: daemonUpdateAvailable.value,
       tooltip: daemonUpdateTip.value

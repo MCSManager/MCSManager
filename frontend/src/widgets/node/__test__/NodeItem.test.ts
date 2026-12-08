@@ -2,8 +2,7 @@
 // Node card tests for the remote daemon self-update affordances:
 // - the top-right "Update Daemon" button turns yellow when the update manifest
 //   advertises a newer version
-// - hovering it shows a tooltip with the online version + the localized
-//   release notes (panel language match, English fallback)
+// - hovering shows only the online version; the confirmation shows localized release notes
 // - the version field keeps the original panel/daemon diff warning, decoupled
 //   from the upgrade manifest
 // - the update runs through the top-right "Update Daemon" button group
@@ -139,19 +138,22 @@ const mountNodeItem = async (item = nodeItem()) => {
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.daemonUpgradeInfoExecute.mockResolvedValue({ value: daemonUpgradeInfo() });
-  mocks.upgradeDaemonExecute.mockResolvedValue({ value: { started: true, onlineVersion: "4.18.4" } });
+  mocks.upgradeDaemonExecute.mockResolvedValue({
+    value: { started: true, onlineVersion: "4.18.4" }
+  });
 });
 
 afterEach(() => {
   wrapper?.unmount();
+  Modal.destroyAll();
   vi.restoreAllMocks();
 });
 
 describe("NodeItem.vue daemon update affordances", () => {
-  it("turns the update button yellow and shows the localized notes on hover", async () => {
+  it("shows the version without even very long release notes on hover", async () => {
     mocks.daemonUpgradeInfoExecute.mockResolvedValue({
       value: daemonUpgradeInfo({
-        onlineNotes: { zh_cn: "zh note line", en_us: "en note line" }
+        onlineNotes: { zh_cn: "zh note line\n".repeat(200), en_us: "en note line" }
       })
     });
     await mountNodeItem();
@@ -166,22 +168,32 @@ describe("NodeItem.vue daemon update affordances", () => {
     const bodyText = document.body.textContent || "";
     expect(bodyText).toContain("TXT_CODE_AUTOUPDATE_DAEMON_UPDATE_TIP");
     expect(bodyText).toContain("{v}=4.18.4");
-    expect(bodyText).toContain("zh note line");
+    expect(bodyText).not.toContain("zh note line");
     expect(bodyText).not.toContain("en note line");
   });
 
-  it("falls back to English notes in the tooltip when the panel language is missing", async () => {
-    mocks.daemonUpgradeInfoExecute.mockResolvedValue({
-      value: daemonUpgradeInfo({ onlineNotes: { en_us: "en fallback line", ja_jp: "ja line" } })
-    });
-    await mountNodeItem();
+  it.each([
+    [{ zh_cn: "zh note line", en_us: "en note line" }, "zh note line", "en note line"],
+    [{ en_us: "en fallback line", ja_jp: "ja line" }, "en fallback line", "ja line"]
+  ])(
+    "shows localized or English release notes in the confirmation (%j)",
+    async (onlineNotes, expected, unexpected) => {
+      mocks.daemonUpgradeInfoExecute.mockResolvedValue({
+        value: daemonUpgradeInfo({ onlineNotes })
+      });
+      await mountNodeItem();
 
-    await openUpdateTooltip();
+      await openUpdateTooltip();
+      await findUpdateBtn()!.find("span.btn").trigger("click");
+      await flushPromises();
 
-    const bodyText = document.body.textContent || "";
-    expect(bodyText).toContain("en fallback line");
-    expect(bodyText).not.toContain("ja line");
-  });
+      const dialogs = document.body.querySelectorAll(".ant-modal-confirm");
+      const dialog = dialogs.item(dialogs.length - 1);
+      expect(dialog?.textContent).toContain(expected);
+      expect(dialog?.textContent).not.toContain(unexpected);
+      expect(mocks.upgradeDaemonExecute).not.toHaveBeenCalled();
+    }
+  );
 
   it("leaves the update button uncolored when no update is available", async () => {
     mocks.daemonUpgradeInfoExecute.mockResolvedValue({
