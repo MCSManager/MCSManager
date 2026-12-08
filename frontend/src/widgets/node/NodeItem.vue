@@ -79,32 +79,26 @@ const tryConnectNode = async (uuid: string, showMsg = true) => {
 const triggerDaemonUpdate = (uuid: string) => {
   const prompt = t("TXT_CODE_AUTOUPDATE_DAEMON_CONFIRM");
   const notes = daemonUpdateAvailable.value ? daemonUpdateNotes.value : undefined;
+  const notesLabel = t("TXT_CODE_AUTOUPDATE_WEB_NOTES");
   Modal.confirm({
     title: t("TXT_CODE_AUTOUPDATE_DAEMON_BTN"),
     centered: true,
     content: notes
       ? h("div", [
           h("p", prompt),
-          h(
-            "div",
-            {
-              role: "region",
-              "aria-label": t("TXT_CODE_AUTOUPDATE_WEB_NOTES"),
-              tabindex: 0,
-              style: {
-                // Reserve room for the footer and snap to full lines where supported.
-                lineHeight: "22px",
-                maxHeight: [
-                  "clamp(3rem, calc(100dvh - 21rem), min(40vh, 20rem))",
-                  "round(down, clamp(3rem, calc(100dvh - 21rem), min(40vh, 20rem)), 22px)"
-                ],
-                overflowY: "auto",
-                overflowWrap: "anywhere",
-                whiteSpace: "pre-wrap"
-              }
-            },
-            notes
-          )
+          h("div", { class: "daemon-update-notes" }, [
+            h("div", { class: "daemon-update-notes-label" }, notesLabel),
+            h(
+              "pre",
+              {
+                role: "region",
+                "aria-label": notesLabel,
+                tabindex: 0,
+                class: "daemon-update-notes-content"
+              },
+              h("code", notes)
+            )
+          ])
         ])
       : prompt,
     okText: t("TXT_CODE_AUTOUPDATE_BTN_OK"),
@@ -389,5 +383,40 @@ watch(
 
 .search-input:hover {
   width: 100%;
+}
+</style>
+
+<style lang="scss">
+.daemon-update-notes {
+  border: 1px solid var(--color-gray-4);
+  border-radius: 6px;
+  background: var(--color-gray-2);
+}
+
+.daemon-update-notes-label {
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--color-gray-4);
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.daemon-update-notes-content {
+  margin: 0;
+  padding: 0 10px;
+  // Reserve room for the footer and snap to full lines where supported.
+  max-height: clamp(3rem, calc(100dvh - 23rem), min(40vh, 20rem));
+  max-height: round(down, clamp(3rem, calc(100dvh - 23rem), min(40vh, 20rem)), 22px);
+  line-height: 22px;
+  font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  scrollbar-color: var(--color-gray-7) var(--color-gray-3);
+  scrollbar-gutter: stable;
+  white-space: pre-wrap;
+
+  code {
+    font: inherit;
+  }
 }
 </style>

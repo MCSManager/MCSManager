@@ -189,7 +189,7 @@ describe("NodeItem.vue daemon update affordances", () => {
 
       const dialogs = document.body.querySelectorAll(".ant-modal-confirm");
       const dialog = dialogs.item(dialogs.length - 1);
-      expect(dialog?.textContent).toContain(expected);
+      expect(dialog?.querySelector("pre[role=region] > code")?.textContent).toBe(expected);
       expect(dialog?.textContent).not.toContain(unexpected);
       expect(mocks.upgradeDaemonExecute).not.toHaveBeenCalled();
     }
