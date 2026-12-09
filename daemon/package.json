@@ -22,7 +22,7 @@
   },
   "dependencies": {
     "@koa/router": "^10.0.0",
-    "archiver": "^5.3.1",
+    "archiver": "^8.0.0",
     "axios": "^1.8.2",
     "compressing": "^1.10.0",
     "dockerode": "4.0.5",
@@ -67,7 +67,7 @@
     "@types/stream-throttle": "^0.1.4",
     "@types/supertest": "^6.0.2",
     "@types/uuid": "^8.3.0",
-    "eslint": "^7.13.0",
+    "eslint": "^10.16.0",
     "nodemon": "^3.1.10",
     "supertest": "^7.0.0",
     "ts-loader": "^9.5.2",
