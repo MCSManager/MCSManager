@@ -30,7 +30,9 @@ import {
   SettingOutlined
 } from "@ant-design/icons-vue";
 import { message, Modal } from "ant-design-vue";
-import { computed, defineProps, onMounted, ref, watch, type FunctionalComponent } from "vue";
+import { parse } from "marked";
+import sanitizeHtml from "sanitize-html";
+import { computed, defineProps, h, onMounted, ref, watch, type FunctionalComponent } from "vue";
 import NodeDetailDialog from "./NodeDetailDialog.vue";
 
 const nodeDetailDialog = ref<InstanceType<typeof NodeDetailDialog>>();
@@ -77,9 +79,52 @@ const tryConnectNode = async (uuid: string, showMsg = true) => {
 // Self-update the daemon: download the latest package and overlay it. The new
 // build only takes effect after a manual daemon restart (no auto-restart).
 const triggerDaemonUpdate = (uuid: string) => {
+  const prompt = t("TXT_CODE_AUTOUPDATE_DAEMON_CONFIRM");
+  const notes = daemonUpdateAvailable.value ? daemonUpdateNotes.value : undefined;
+  const notesLabel = t("TXT_CODE_AUTOUPDATE_WEB_NOTES");
+  const notesHtml = notes
+    ? sanitizeHtml(parse(notes), {
+        allowedTags: [
+          "h2",
+          "h3",
+          "h4",
+          "p",
+          "ul",
+          "ol",
+          "li",
+          "strong",
+          "em",
+          "code",
+          "pre",
+          "br",
+          "blockquote"
+        ],
+        allowedAttributes: {}
+      })
+    : undefined;
   Modal.confirm({
     title: t("TXT_CODE_AUTOUPDATE_DAEMON_BTN"),
-    content: t("TXT_CODE_AUTOUPDATE_DAEMON_CONFIRM"),
+    centered: true,
+    width: notes ? 540 : undefined,
+    icon: notes ? null : undefined,
+    content: notesHtml
+      ? h("div", [
+          h("p", { class: "daemon-update-note-prompt" }, prompt),
+          h("div", { class: "daemon-update-notes" }, [
+            h("div", { class: "daemon-update-notes-label" }, [
+              h("span", notesLabel),
+              h("code", `v${daemonUpgradeInfo.value?.onlineVersion}`)
+            ]),
+            h("div", {
+              role: "region",
+              "aria-label": notesLabel,
+              tabindex: 0,
+              class: "daemon-update-notes-content",
+              innerHTML: notesHtml
+            })
+          ])
+        ])
+      : prompt,
     okText: t("TXT_CODE_AUTOUPDATE_BTN_OK"),
     cancelText: t("TXT_CODE_AUTOUPDATE_BTN_CANCEL"),
     onOk: async () => {
@@ -118,14 +163,12 @@ const daemonUpdateNotes = computed(() =>
   pickLocalizedNotes(daemonUpgradeInfo.value?.onlineNotes, getCurrentLang())
 );
 
-// Tooltip shown on the top-right "Update Daemon" button when a newer version is
-// available: the online version number followed by its release notes.
+// Keep the tooltip short so it cannot cover the update button.
 const daemonUpdateTip = computed(() => {
   if (!daemonUpdateAvailable.value) return undefined;
-  const tip = t("TXT_CODE_AUTOUPDATE_DAEMON_UPDATE_TIP", {
+  return t("TXT_CODE_AUTOUPDATE_DAEMON_UPDATE_TIP", {
     v: daemonUpgradeInfo.value?.onlineVersion ?? ""
   });
-  return daemonUpdateNotes.value ? `${tip}\n${daemonUpdateNotes.value}` : tip;
 });
 
 const refreshDaemonUpgradeInfo = async () => {
@@ -239,7 +282,7 @@ const nodeOperations = computed(() =>
         triggerDaemonUpdate(item.uuid);
       },
       condition: () => remoteNode.value!.available,
-      // Yellow icon + version/notes tooltip when the manifest advertises a
+      // Yellow icon + version tooltip when the manifest advertises a
       // newer daemon version.
       warning: daemonUpdateAvailable.value,
       tooltip: daemonUpdateTip.value
@@ -364,5 +407,71 @@ watch(
 
 .search-input:hover {
   width: 100%;
+}
+</style>
+
+<style lang="scss">
+.daemon-update-note-prompt {
+  margin: 12px 0 16px;
+}
+.daemon-update-notes {
+  border: 1px solid var(--color-gray-5);
+  border-radius: 8px;
+  background: var(--color-gray-2);
+}
+.daemon-update-notes-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--color-gray-5);
+  font-weight: 600;
+  font-size: 13px;
+}
+.daemon-update-notes-label code {
+  color: var(--color-gray-7);
+  font-weight: 500;
+}
+.daemon-update-notes-content {
+  box-sizing: border-box;
+  max-height: clamp(4.5rem, calc(100dvh - 21rem), 44vh);
+  padding: 12px 14px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  scrollbar-color: var(--color-gray-7) var(--color-gray-3);
+  scrollbar-gutter: stable;
+  font-size: 13px;
+  line-height: 1.55;
+  h2 {
+    color: var(--color-gray-7);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  h3,
+  h4 {
+    font-size: 14px;
+    font-weight: 650;
+    margin: 14px 0 5px;
+  }
+  h2,
+  p,
+  ul,
+  ol {
+    margin: 0 0 8px;
+  }
+  ul,
+  ol {
+    padding-inline-start: 18px;
+  }
+  li + li {
+    margin-top: 4px;
+  }
+  > :last-child {
+    margin-bottom: 0;
+  }
+  pre {
+    white-space: pre-wrap;
+  }
 }
 </style>
