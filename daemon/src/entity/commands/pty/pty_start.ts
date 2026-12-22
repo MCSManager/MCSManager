@@ -35,6 +35,8 @@ const GO_PTY_MSG_TYPE = {
 // process adapter
 export class GoPtyProcessAdapter extends EventEmitter implements IInstanceProcess {
   private pipeClient?: Writable;
+  private readonly pipeTimer: NodeJS.Timeout;
+  private destroyed = false;
 
   constructor(
     private readonly process: ChildProcess,
@@ -45,7 +47,7 @@ export class GoPtyProcessAdapter extends EventEmitter implements IInstanceProces
     process.stdout?.on("data", (text) => this.emit("data", text));
     process.stderr?.on("data", (text) => this.emit("data", text));
     process.on("exit", (code) => this.emit("exit", code));
-    setTimeout(() => {
+    this.pipeTimer = setTimeout(() => {
       this.initNamedPipe();
     }, 1000);
   }
@@ -53,6 +55,11 @@ export class GoPtyProcessAdapter extends EventEmitter implements IInstanceProces
   private async initNamedPipe() {
     try {
       const fd = await fs.open(this.pipeName, "w");
+      // The adapter may have been destroyed while the pipe was being opened
+      if (this.destroyed) {
+        await fs.close(fd);
+        return;
+      }
       const writePipe = fs.createWriteStream("", { fd });
       writePipe.on("close", () => {});
       writePipe.on("end", () => {});
@@ -90,6 +97,9 @@ export class GoPtyProcessAdapter extends EventEmitter implements IInstanceProces
   }
 
   public async destroy() {
+    this.destroyed = true;
+    // Opening the pipe after it was removed would create a regular file and leak its fd
+    clearTimeout(this.pipeTimer);
     for (const n of this.eventNames()) this.removeAllListeners(n);
     if (this.process.stdout)
       for (const eventName of this.process.stdout.eventNames())
@@ -261,6 +271,7 @@ export default class PtyStartCommand extends AbsStartCommand {
     const processAdapter = new GoPtyProcessAdapter(subProcess, ptySubProcessCfg.pid, pipeName);
 
     if (subProcess.exitCode !== null || processAdapter.pid == null || processAdapter.pid === 0) {
+      await processAdapter.destroy();
       instance.println(
         "ERROR",
         $t("TXT_CODE_pty_start.pidErr", {
