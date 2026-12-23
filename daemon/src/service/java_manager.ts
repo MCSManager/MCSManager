@@ -134,25 +134,21 @@ class JavaManager {
     });
   }
 
-  async getJavaRuntimeCommand(id: string) {
-    const java = this.getJava(id);
-    if (!java) throw new Error($t("TXT_CODE_77ce8542"));
-    if (java.info.downloading) throw new Error($t("TXT_CODE_45d02bb7"));
-
+  private resolveJavaHome(java: IJavaRuntime): string | null {
     let javaPath = java.info.path ?? java.path;
-    if (!javaPath) throw new Error($t("TXT_CODE_82c8bca3"));
+    if (!javaPath) return null;
 
-    // For macOS, if Java is within a .jdk bundle, use the Contents/Home/bin/java path
+    // For macOS, if Java is within a .jdk bundle, use the Contents/Home path
     if (os.platform() === "darwin") {
       // Scan first-level subdirectories under javaPath to find Contents directory
       try {
-        const entries = await fs.readdir(javaPath);
+        const entries = fs.readdirSync(javaPath);
         for (const entry of entries) {
           const entryPath = path.join(javaPath, entry);
-          const stat = await fs.stat(entryPath);
+          const stat = fs.statSync(entryPath);
           if (stat.isDirectory()) {
             const contentsPath = path.join(entryPath, "Contents");
-            if (await fs.pathExists(contentsPath)) {
+            if (fs.existsSync(contentsPath)) {
               // Found Contents directory, construct new javaPath
               javaPath = path.join(entryPath, "Contents", "Home");
               break;
@@ -164,6 +160,16 @@ class JavaManager {
       }
     }
 
+    return javaPath;
+  }
+
+  async getJavaRuntimeCommand(id: string) {
+    const java = this.getJava(id);
+    if (!java) throw new Error($t("TXT_CODE_77ce8542"));
+    if (java.info.downloading) throw new Error($t("TXT_CODE_45d02bb7"));
+
+    const javaPath = this.resolveJavaHome(java);
+    if (!javaPath) throw new Error($t("TXT_CODE_82c8bca3"));
     const javaRuntimePath = path.join(
       javaPath,
       "bin",
@@ -171,6 +177,35 @@ class JavaManager {
     );
 
     return `"${javaRuntimePath}"`;
+  }
+
+  /**
+   * Returns the environment overrides needed to make the selected runtime's
+   * `java` executable take precedence in a child process (PATH) and to satisfy
+   * tools that locate the JDK via JAVA_HOME. Returns null when the runtime is
+   * unknown or still downloading, so callers can fall back to the existing env.
+   */
+  getJavaRuntimeEnv(
+    id: string,
+    baseEnv: NodeJS.ProcessEnv = process.env
+  ): Record<string, string> | null {
+    if (!id) return null;
+    const java = this.getJava(id);
+    if (!java || java.info.downloading) return null;
+
+    const javaHome = this.resolveJavaHome(java);
+    if (!javaHome) return null;
+
+    const javaBin = path.join(javaHome, "bin");
+    const pathKey = Object.keys(baseEnv).find((key) => key.toUpperCase() === "PATH") ?? "PATH";
+    const javaHomeKey =
+      Object.keys(baseEnv).find((key) => key.toUpperCase() === "JAVA_HOME") ?? "JAVA_HOME";
+    const existingPath = baseEnv[pathKey];
+
+    return {
+      [javaHomeKey]: javaHome,
+      [pathKey]: existingPath ? `${javaBin}${path.delimiter}${existingPath}` : javaBin
+    };
   }
 
   async removeJava(id: string) {

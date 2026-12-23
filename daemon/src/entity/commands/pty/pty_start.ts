@@ -182,6 +182,9 @@ export default class PtyStartCommand extends AbsStartCommand {
     const tmpStarCmd = await instance.parseTextParams(instance.config.startCommand);
     if (os.platform() === "win32") {
       // windows: cmd.exe /c {{startCommand}}
+      // Validate quote pairing without altering the original command line
+      // handed to cmd.exe.
+      commandStringToArray(tmpStarCmd);
       commandList = [tmpStarCmd];
     } else {
       // other

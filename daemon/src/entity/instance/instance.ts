@@ -25,7 +25,6 @@ import { $t } from "../../i18n";
 import javaManager from "../../service/java_manager";
 import logger from "../../service/log";
 import InstanceCommand from "../commands/base/command";
-import { commandStringToArray } from "../commands/base/command_parser";
 import FunctionDispatcher, { IPresetCommand } from "../commands/dispatcher";
 import { OpenFrp } from "../commands/task/openfrp";
 import { globalConfiguration } from "../config";
@@ -291,9 +290,7 @@ export default class Instance extends EventEmitter {
       configureEntityParams(this.config.terminalOption, cfg.terminalOption, "haveColor", Boolean);
     }
 
-    if (cfg.startCommand && commandStringToArray(cfg.startCommand)[0] != "{mcsm_java}") {
-      this.config.java.id = "";
-    } else if (cfg.java) {
+    if (cfg.java) {
       configureEntityParams(this.config.java, cfg.java, "id", String);
     }
 
@@ -587,7 +584,7 @@ export default class Instance extends EventEmitter {
   }
 
   public generateEnv() {
-    let env = process.env;
+    let env: NodeJS.ProcessEnv = { ...process.env };
     if (this.config.runAs) {
       env = {
         ...env,
@@ -596,6 +593,17 @@ export default class Instance extends EventEmitter {
         LOGNAME: this.config.runAs ?? ""
       };
     }
+
+    // Inject the selected Java runtime into host child processes so commands
+    // like `java -jar ...` and scripts can rely on PATH/JAVA_HOME. Docker
+    // instances keep their own container environment and must not receive
+    // host-side runtime paths.
+    const javaId = this.config.java?.id;
+    if (javaId && this.config.processType !== "docker") {
+      const javaEnv = javaManager.getJavaRuntimeEnv(javaId);
+      if (javaEnv) env = { ...env, ...javaEnv };
+    }
+
     return env;
   }
 
