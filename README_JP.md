@@ -126,7 +126,7 @@ cd /opt/mcsmanager/
 
 # MCSManager をダウンロード。
 wget https://github.com/MCSManager/MCSManager/releases/latest/download/mcsmanager_linux_release.tar.gz
-tar -zxf mcsmanager_linux_release.tar.gz
+tar --strip-components=1 -zxf mcsmanager_linux_release.tar.gz
 
 # 依存関係をインストール。
 chmod 775 install.sh

@@ -133,7 +133,7 @@ cd /opt/mcsmanager/
 
 # Step 4: 최신 MCSManager 릴리스 다운로드
 wget https://github.com/MCSManager/MCSManager/releases/latest/download/mcsmanager_linux_release.tar.gz
-tar -zxf mcsmanager_linux_release.tar.gz
+tar --strip-components=1 -zxf mcsmanager_linux_release.tar.gz
 
 # Step 5: 의존성 설치
 chmod 775 install.sh
