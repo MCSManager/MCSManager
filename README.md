@@ -133,7 +133,7 @@ cd /opt/mcsmanager/
 
 # Step 4: Download the latest MCSManager release
 wget https://github.com/MCSManager/MCSManager/releases/latest/download/mcsmanager_linux_release.tar.gz
-tar -zxf mcsmanager_linux_release.tar.gz
+tar --strip-components=1 -zxf mcsmanager_linux_release.tar.gz
 
 # Step 5: Install dependencies
 chmod 775 install.sh
