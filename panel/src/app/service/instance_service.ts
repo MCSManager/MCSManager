@@ -149,12 +149,13 @@ export async function getInstancesByUuid(
 
 export function checkInstanceAdvancedParams(
   config: IGlobalInstanceConfig,
-  isTopPermission: boolean = false
+  isTopPermission: boolean = false,
+  actualProcessType?: string
 ) {
   const canChangeCmd = systemConfig?.allowChangeCmd;
   if (!isTopPermission) {
     if (!canChangeCmd) return {};
-    if (config.processType !== "docker") return {};
+    if (actualProcessType !== "docker") return {};
   }
 
   const startCommand = toText(config.startCommand);

@@ -465,8 +465,21 @@ router.put(
       const remoteService = RemoteServiceSubsystem.getInstance(daemonId || "");
       const isTopPermission = isTopPermissionByUuid(getUserUuid(ctx));
 
+      let actualProcessType: string | undefined;
+      if (!isTopPermission && systemConfig?.allowChangeCmd) {
+        try {
+          const instanceDetail = await new RemoteRequest(remoteService).request(
+            "instance/detail",
+            { instanceUuid }
+          );
+          actualProcessType = instanceDetail?.config?.processType;
+        } catch {
+          actualProcessType = undefined;
+        }
+      }
+
       let advancedConfig = {};
-      advancedConfig = checkInstanceAdvancedParams(config, isTopPermission);
+      advancedConfig = checkInstanceAdvancedParams(config, isTopPermission, actualProcessType);
 
       const finalConfig = {
         pingConfig: !isEmpty(config.pingConfig) ? pingConfig : null,
