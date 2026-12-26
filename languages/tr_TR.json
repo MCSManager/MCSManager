@@ -2999,6 +2999,7 @@
   "TXT_CODE_router.login.init": "[Panel Kurulumu] Panel yönetici hesabı başlatılıyor: {{userName}}",
   "TXT_CODE_router.login.nameOrPassError": "Yanlış Kullanıcı Adı veya Şifre",
   "TXT_CODE_router.schedule.invalidName": "Geçersiz Görev Adı",
+  "TXT_CODE_router.user.cannotDeleteSelf": "Şu anda oturum açmış olan hesap silinemez",
   "TXT_CODE_router.user.deleteFailure": "Kullanıcı verileri silinemiyor",
   "TXT_CODE_router.user.existsUserName": "Kullanıcı adı zaten kullanımda",
   "TXT_CODE_router.user.installed": "Yönetici hesabı zaten oluşturuldu ve yeniden oluşturulamaz",

@@ -2999,6 +2999,7 @@
   "TXT_CODE_router.login.init": "[Panel de instalación] Inicializando cuenta de administrador del panel: {{userName}}",
   "TXT_CODE_router.login.nameOrPassError": "Cuenta o contraseña incorrectas",
   "TXT_CODE_router.schedule.invalidName": "Nombre de tarea de proyecto incorrecto",
+  "TXT_CODE_router.user.cannotDeleteSelf": "No se puede eliminar la cuenta con la que ha iniciado sesión actualmente",
   "TXT_CODE_router.user.deleteFailure": "No se puede completar la eliminación de datos del usuario",
   "TXT_CODE_router.user.existsUserName": "Este nombre de usuario ya está tomado",
   "TXT_CODE_router.user.installed": "La cuenta de administrador ha sido creada y no se puede volver a crear.",

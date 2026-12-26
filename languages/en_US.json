@@ -2999,6 +2999,7 @@
   "TXT_CODE_router.login.init": "[Panel Installation] Initializing panel admin account: {{userName}}",
   "TXT_CODE_router.login.nameOrPassError": "Incorrect Username or Password",
   "TXT_CODE_router.schedule.invalidName": "Invalid Task Name",
+  "TXT_CODE_router.user.cannotDeleteSelf": "Cannot delete the currently logged-in account",
   "TXT_CODE_router.user.deleteFailure": "Unable to delete user data",
   "TXT_CODE_router.user.existsUserName": "Username is already in use",
   "TXT_CODE_router.user.installed": "Admin account has already been created and cannot be recreated",

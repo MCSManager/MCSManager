@@ -2999,6 +2999,7 @@
   "TXT_CODE_router.login.init": "[Instalação do Painel] Inicializando a conta de administrador do painel: {{userName}}",
   "TXT_CODE_router.login.nameOrPassError": "Nome de usuário ou senha incorretos",
   "TXT_CODE_router.schedule.invalidName": "Nome de tarefa inválido",
+  "TXT_CODE_router.user.cannotDeleteSelf": "Não é possível excluir a conta atualmente conectada",
   "TXT_CODE_router.user.deleteFailure": "Não é possível excluir dados do usuário",
   "TXT_CODE_router.user.existsUserName": "Nome de usuário já está em uso",
   "TXT_CODE_router.user.installed": "A conta de administrador já foi criada e não pode ser recriada",

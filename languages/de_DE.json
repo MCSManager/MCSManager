@@ -2662,6 +2662,7 @@
   "TXT_CODE_router.login.init": "[Installation Panel] Panel-Administratorkonto wird initialisiert: {{userName}}",
   "TXT_CODE_router.login.nameOrPassError": "Falsches Konto oder Passwort",
   "TXT_CODE_router.schedule.invalidName": "Falscher Name der Projektaufgabe",
+  "TXT_CODE_router.user.cannotDeleteSelf": "Das aktuell angemeldete Konto kann nicht gelöscht werden",
   "TXT_CODE_router.user.deleteFailure": "Das Löschen der Benutzerdaten konnte nicht abgeschlossen werden",
   "TXT_CODE_router.user.existsUserName": "Benutzername ist bereits vergeben",
   "TXT_CODE_router.user.installed": "Das Administratorkonto wurde erstellt und kann nicht erneut erstellt werden.",
