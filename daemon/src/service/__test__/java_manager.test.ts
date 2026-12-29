@@ -2,6 +2,7 @@ import fs from "fs-extra";
 import os from "os";
 import path from "path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import InstanceSubsystem from "../system_instance";
 
 vi.mock("../system_instance", () => ({
   default: {
@@ -131,5 +132,55 @@ describe("existing {mcsm_java} command resolution", () => {
     await expect(javaManager.getJavaRuntimeCommand(info.fullname)).resolves.toBe(
       `"${path.join(home, "bin", exe)}"`
     );
+  });
+});
+
+describe("instances that use a Java runtime", () => {
+  const instanceUuid = "server-1";
+  const instance = { config: { java: { id: "" } }, running: false };
+
+  function emit(event: string) {
+    vi.mocked(InstanceSubsystem.on)
+      .mock.calls.filter(([name]) => name === event)
+      .forEach(([, listener]) => listener({ instanceUuid }));
+  }
+
+  function start(info: { fullname: string }) {
+    instance.config.java.id = info.fullname;
+    instance.running = true;
+    vi.mocked(InstanceSubsystem.getInstance).mockReturnValue({
+      config: instance.config,
+      isStoppedOrBusy: () => !instance.running
+    } as any);
+    emit("open");
+  }
+
+  it("can be deleted after the instance has stopped", async () => {
+    const info = addRuntime("zulu", "stopped", path.join(tmpDir, "zulu-stopped"));
+    start(info);
+    await expect(javaManager.removeJava(info.fullname)).rejects.toThrow("TXT_CODE_ea8ea5d1");
+
+    instance.running = false;
+    emit("exit");
+    await expect(javaManager.removeJava(info.fullname)).resolves.toBe(true);
+  });
+
+  it("stays in use when a running instance reports a failure", async () => {
+    const info = addRuntime("zulu", "failure", path.join(tmpDir, "zulu-failure"));
+    start(info);
+
+    emit("failure");
+    await expect(javaManager.removeJava(info.fullname)).rejects.toThrow("TXT_CODE_ea8ea5d1");
+  });
+
+  it("is released when another runtime was selected before the instance stopped", () => {
+    const info = addRuntime("zulu", "before", path.join(tmpDir, "zulu-before"));
+    const other = addRuntime("zulu", "after", path.join(tmpDir, "zulu-after"));
+    start(info);
+
+    instance.config.java.id = other.fullname;
+    instance.running = false;
+    emit("exit");
+    expect(javaManager.getJava(info.fullname)?.usingInstances).toEqual([]);
   });
 });

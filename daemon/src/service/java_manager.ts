@@ -241,15 +241,15 @@ InstanceSubsystem.on("open", (obj: { instanceUuid: string }) => {
 
 const handleStopInstance = (obj: { instanceUuid: string }) => {
   const instanceUuid = obj.instanceUuid;
-  const config = InstanceSubsystem.getInstance(instanceUuid)?.config;
-  if (!config) return;
 
-  const javaId = config.java.id;
-  if (!javaId) return;
+  // "failure" is also emitted while the instance is running, e.g. when it is started twice
+  const instance = InstanceSubsystem.getInstance(instanceUuid);
+  if (instance && !instance.isStoppedOrBusy()) return;
 
-  const java = javaManager.getJava(javaId);
-  if (java && !java.usingInstances.includes(instanceUuid))
-    java.usingInstances.filter((uuid) => uuid !== instanceUuid);
+  // Check every Java, another one may have been selected since the instance was started
+  for (const java of javaManager.list()) {
+    java.usingInstances = java.usingInstances.filter((uuid) => uuid !== instanceUuid);
+  }
 };
 
 InstanceSubsystem.on("exit", handleStopInstance);
