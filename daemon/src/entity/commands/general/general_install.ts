@@ -17,6 +17,18 @@ export default class GeneralInstallCommand extends InstanceCommand {
     instance.status(Instance.STATUS_STOP);
   }
 
+  private async clearFiles(instance: Instance) {
+    // Deleting can't be canceled: without a task, the daemon refuses to cancel.
+    instance.asynchronousTask = undefined;
+    instance.println($t("TXT_CODE_1704ea49"), $t("TXT_CODE_cbc235ad"));
+    if (instance.hasCwdPath()) {
+      await fs.remove(instance.absoluteCwdPath());
+      await fs.mkdirs(instance.absoluteCwdPath());
+    }
+    instance.println($t("TXT_CODE_1704ea49"), $t("TXT_CODE_906c5d6a"));
+    instance.asynchronousTask = this;
+  }
+
   async exec(instance: Instance, params?: IQuickStartPackages) {
     if (instance.status() !== Instance.STATUS_STOP)
       return instance.failure(new Error($t("TXT_CODE_general_update.statusErr_notStop")));
@@ -26,12 +38,6 @@ export default class GeneralInstallCommand extends InstanceCommand {
     try {
       instance.setLock(true);
       instance.status(Instance.STATUS_BUSY);
-      instance.println($t("TXT_CODE_1704ea49"), $t("TXT_CODE_cbc235ad"));
-      if (instance.hasCwdPath()) {
-        await fs.remove(instance.absoluteCwdPath());
-        await fs.mkdirs(instance.absoluteCwdPath());
-      }
-      instance.println($t("TXT_CODE_1704ea49"), $t("TXT_CODE_906c5d6a"));
 
       if (params.dockerOptional && instance.config.processType === "docker") {
         params.setupInfo.docker = {
@@ -48,7 +54,8 @@ export default class GeneralInstallCommand extends InstanceCommand {
         instance.config.nickname,
         params.targetLink,
         params.setupInfo,
-        instance
+        instance,
+        () => this.clearFiles(instance)
       );
 
       instance.asynchronousTask = this;

@@ -271,17 +271,24 @@ export default class FileManager {
   async unzip(sourceZip: string, destDir: string, code?: string, ownership?: FileOwnership) {
     if (!code) code = this.fileCode;
     if (!this.check(sourceZip) || !this.checkPath(destDir)) throw new Error(ERROR_MSG_01);
-    this.zipFileCheck(this.toAbsolutePath(sourceZip));
     const absSource = this.toAbsolutePath(sourceZip);
     const absDest = this.toAbsolutePath(destDir);
 
-    const archiveEntries = await this.getArchiveEntries(absSource);
+    const archiveEntries = await this.readArchiveEntries(sourceZip);
     const hasZipSlip = this.hasZipSlip(absDest, archiveEntries);
     if (hasZipSlip) throw new Error(ERROR_MSG_01);
 
     const result = await decompress(absSource, absDest, code);
     if (ownership) await this.syncArchiveOwnership(absDest, archiveEntries, ownership);
     return result;
+  }
+
+  // Throws if the archive is too large or its file list can't be read; extracts nothing.
+  async readArchiveEntries(sourceZip: string) {
+    if (!this.check(sourceZip)) throw new Error(ERROR_MSG_01);
+    const absSource = this.toAbsolutePath(sourceZip);
+    this.zipFileCheck(absSource);
+    return await this.getArchiveEntries(absSource);
   }
 
   private async getArchiveEntries(
