@@ -121,13 +121,19 @@ function convertPropertiesWriteValues(obj: any): any {
   return obj;
 }
 
+function isTomlTable(value: unknown): value is Record<string, unknown> {
+  if (value === null || typeof value !== "object") return false;
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === null || prototype === Object.prototype;
+}
+
 function convertTomlReadValues(obj: any): any {
   if (obj == null) return null;
   if (Array.isArray(obj)) {
     return obj.map(convertTomlReadValues);
   }
-  if (typeof obj === "object" && obj.constructor === Object) {
-    for (const key in obj) {
+  if (isTomlTable(obj)) {
+    for (const key of Object.keys(obj)) {
       obj[key] = convertTomlReadValues(obj[key]);
     }
     return obj;
@@ -137,9 +143,8 @@ function convertTomlReadValues(obj: any): any {
     return LONG_MAGIC_PREFIX + String(obj);
   }
   if (typeof obj === "number") {
-    const value = FLOAT_MAGIC_PREFIX + String(obj);
-    if (value.indexOf(".") != -1) return value;
-    return `${value}.0`;
+    const value = String(obj);
+    return FLOAT_MAGIC_PREFIX + (/^-?\d+$/.test(value) ? `${value}.0` : value);
   }
   return obj;
 }
@@ -149,8 +154,8 @@ function convertTomlWriteValues(obj: any): any {
   if (Array.isArray(obj)) {
     return obj.map(convertTomlWriteValues);
   }
-  if (typeof obj === "object" && obj.constructor === Object) {
-    for (const key in obj) {
+  if (isTomlTable(obj)) {
+    for (const key of Object.keys(obj)) {
       obj[key] = convertTomlWriteValues(obj[key]);
     }
     return obj;
