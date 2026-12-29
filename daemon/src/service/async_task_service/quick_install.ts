@@ -12,6 +12,7 @@ import { $t } from "../../i18n";
 import { getFileManager } from "../file_router_service";
 import { InstanceUpdateAction } from "../instance_update_action";
 import logger from "../log";
+import FileManager from "../system_file";
 import InstanceSubsystem from "../system_instance";
 import { AsyncTask, IAsyncTaskJSON, TaskCenter } from "./index";
 
@@ -79,7 +80,8 @@ export class QuickInstallTask extends AsyncTask {
     public instanceName: string,
     public targetLink?: string,
     public buildParams?: IGlobalInstanceConfig,
-    curInstance?: Instance
+    curInstance?: Instance,
+    private readonly clearOldFiles?: () => Promise<void>
   ) {
     super();
     const config = new InstanceConfig();
@@ -99,9 +101,39 @@ export class QuickInstallTask extends AsyncTask {
     this.extName = path.extname(this.targetLink ?? "") || ".zip";
   }
 
-  private async download() {
+  /**
+   * Clears the instance folder only after the package is downloaded and readable.
+   * The package waits next to the folder: same disk, and out of reach of the clearing.
+   * Returns false if the task was stopped before anything was deleted.
+   */
+  private async replaceOldFiles(clearOldFiles: () => Promise<void>): Promise<boolean> {
+    if (!this.targetLink) {
+      await clearOldFiles();
+      return true;
+    }
+
+    const cwd = this.instance.absoluteCwdPath();
+    const stagingDir = path.join(path.dirname(cwd), `.mcsm_install_${v4()}`);
     try {
-      await this.downloadToFile();
+      await fs.mkdirs(stagingDir);
+      await this.download(stagingDir);
+      if (this.extName === ".zip")
+        await new FileManager(stagingDir).readArchiveEntries(this.TMP_ZIP_NAME);
+      if (this.status() !== AsyncTask.STATUS_RUNNING) return false;
+
+      await clearOldFiles();
+      await fs.move(this.filePath, path.join(cwd, path.basename(this.filePath)));
+      return true;
+    } finally {
+      await fs
+        .remove(stagingDir)
+        .catch((error) => logger.error(`Failed to remove ${stagingDir}:`, error));
+    }
+  }
+
+  private async download(targetDir: string) {
+    try {
+      await this.downloadToFile(targetDir);
     } catch (error) {
       const responseBody = isAxiosError(error) ? error.response?.data : undefined;
       // Rejected HTTP responses never reach downloadStream; abort alone cannot release them.
@@ -110,7 +142,7 @@ export class QuickInstallTask extends AsyncTask {
     }
   }
 
-  private async downloadToFile() {
+  private async downloadToFile(targetDir: string) {
     this.abortController = new AbortController();
     if (!this.targetLink) throw new Error("No targetLink!");
     let downloadFileName = this.TMP_ZIP_NAME;
@@ -118,7 +150,7 @@ export class QuickInstallTask extends AsyncTask {
       const url = new URL(this.targetLink);
       downloadFileName = url.pathname.split("/").pop() || `application${this.extName}`;
     }
-    this.filePath = path.normalize(path.join(this.instance.absoluteCwdPath(), downloadFileName));
+    this.filePath = path.normalize(path.join(targetDir, downloadFileName));
 
     // Initialize download progress
     this.downloadProgress = {
@@ -222,8 +254,13 @@ export class QuickInstallTask extends AsyncTask {
         this.instance.asynchronousTask = this;
       }
 
+      if (this.clearOldFiles) {
+        if (!(await this.replaceOldFiles(this.clearOldFiles))) return;
+      } else if (this.targetLink) {
+        await this.download(this.instance.absoluteCwdPath());
+      }
+
       if (this.targetLink) {
-        await this.download();
         this.instance.println("INFO", $t("TXT_CODE_e4a926bf"));
         if (this.extName === ".zip") {
           const isOk = await fileManager.unzip(this.TMP_ZIP_NAME, ".", "UTF-8");
