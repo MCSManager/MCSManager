@@ -126,7 +126,7 @@ cd /opt/mcsmanager/
 
 # 下載 MCSManager。
 wget https://github.com/MCSManager/MCSManager/releases/latest/download/mcsmanager_linux_release.tar.gz
-tar -zxf mcsmanager_linux_release.tar.gz
+tar --strip-components=1 -zxf mcsmanager_linux_release.tar.gz
 
 # 安裝相依性。
 chmod 775 install.sh

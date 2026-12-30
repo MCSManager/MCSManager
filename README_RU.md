@@ -126,7 +126,7 @@ cd /opt/mcsmanager/
 
 # Скачать MCSManager.
 wget https://github.com/MCSManager/MCSManager/releases/latest/download/mcsmanager_linux_release.tar.gz
-tar -zxf mcsmanager_linux_release.tar.gz
+tar --strip-components=1 -zxf mcsmanager_linux_release.tar.gz
 
 # Установить зависимости.
 chmod 775 install.sh
