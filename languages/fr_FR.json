@@ -2999,6 +2999,7 @@
   "TXT_CODE_router.login.init": "[Panneau d'installation] Initialisation du compte administrateur du panneau : {{userName}}",
   "TXT_CODE_router.login.nameOrPassError": "Mauvais compte ou mot de passe",
   "TXT_CODE_router.schedule.invalidName": "Nom de tâche de projet incorrect",
+  "TXT_CODE_router.user.cannotDeleteSelf": "Impossible de supprimer le compte actuellement connecté",
   "TXT_CODE_router.user.deleteFailure": "Impossible de terminer la suppression des données utilisateur",
   "TXT_CODE_router.user.existsUserName": "Nom d'utilisateur déjà pris",
   "TXT_CODE_router.user.installed": "Le compte administrateur a été créé et ne peut pas être recréé.",

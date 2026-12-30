@@ -2999,6 +2999,7 @@
   "TXT_CODE_router.login.init": "[安裝面板] 正在初始化面板管理員帳號：{{userName}}",
   "TXT_CODE_router.login.nameOrPassError": "帳號或密碼錯誤",
   "TXT_CODE_router.schedule.invalidName": "無效的排程任務名稱",
+  "TXT_CODE_router.user.cannotDeleteSelf": "無法刪除目前登入的帳號",
   "TXT_CODE_router.user.deleteFailure": "無法完成使用者資料刪除",
   "TXT_CODE_router.user.existsUserName": "使用者名稱已經被佔用",
   "TXT_CODE_router.user.installed": "管理員帳號已經建立，不可重複建立",

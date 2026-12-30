@@ -3001,6 +3001,7 @@
   "TXT_CODE_router.login.init": "[Установка панели] Инициализация учетной записи администратора панели: {{userName}}",
   "TXT_CODE_router.login.nameOrPassError": "Неверное имя пользователя или пароль",
   "TXT_CODE_router.schedule.invalidName": "Недопустимое имя задачи",
+  "TXT_CODE_router.user.cannotDeleteSelf": "Невозможно удалить текущую учетную запись",
   "TXT_CODE_router.user.deleteFailure": "Не удалось удалить данные пользователя",
   "TXT_CODE_router.user.existsUserName": "Имя пользователя уже используется",
   "TXT_CODE_router.user.installed": "Учетная запись администратора уже создана и не может быть создана заново",

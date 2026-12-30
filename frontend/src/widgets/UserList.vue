@@ -194,7 +194,11 @@ const showSsoUnbindConfirm = (user: BaseUserInfo) => {
   });
 };
 
+const isCurrentUser = (user: BaseUserInfo) =>
+  Boolean(appState.userInfo?.uuid && user.uuid === appState.userInfo.uuid);
+
 const showDeleteConfirm = (user: BaseUserInfo) => {
+  if (isCurrentUser(user)) return;
   Modal.confirm({
     title: () => t("TXT_CODE_e99ab99a", { userName: user.userName } as any),
     okType: "danger",
@@ -463,7 +467,10 @@ onMounted(async () => {
                   selectedRowKeys: selectedUsers,
                   onChange: (selectedRowKeys: Key[]) => {
                     selectedUsers = selectedRowKeys as string[];
-                  }
+                  },
+                  getCheckboxProps: (record: BaseUserInfo) => ({
+                    disabled: isCurrentUser(record)
+                  })
                 }"
                 :data-source="dataSource"
                 :columns="columns"
@@ -509,7 +516,11 @@ onMounted(async () => {
                           >
                             {{ t("TXT_CODE_SSO_UNBIND") }}
                           </a-menu-item>
-                          <a-menu-item key="3" @click="showDeleteConfirm(record)">
+                          <a-menu-item
+                            key="3"
+                            :disabled="isCurrentUser(record)"
+                            @click="showDeleteConfirm(record)"
+                          >
                             {{ t("TXT_CODE_ecbd7449") }}
                           </a-menu-item>
                         </a-menu>

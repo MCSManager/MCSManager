@@ -2999,6 +2999,7 @@
   "TXT_CODE_router.login.init": "[インストールパネル] パネル管理者アカウントを初期化しています: {{userName}}",
   "TXT_CODE_router.login.nameOrPassError": "アカウントまたはパスワードが間違っています",
   "TXT_CODE_router.schedule.invalidName": "プロジェクトタスク名が間違っています",
+  "TXT_CODE_router.user.cannotDeleteSelf": "現在ログインしているアカウントは削除できません",
   "TXT_CODE_router.user.deleteFailure": "ユーザーデータの削除を完了できません",
   "TXT_CODE_router.user.existsUserName": "ユーザー名は既に使われています",
   "TXT_CODE_router.user.installed": "管理者アカウントはすでに作成されており、再度作成することはできません。",

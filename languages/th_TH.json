@@ -2999,6 +2999,7 @@
   "TXT_CODE_router.login.init": "[การติดตั้งแผงควบคุม] กำลังเริ่มต้นบัญชีผู้ดูแลระบบ: {{userName}}",
   "TXT_CODE_router.login.nameOrPassError": "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง",
   "TXT_CODE_router.schedule.invalidName": "ชื่องานไม่ถูกต้อง",
+  "TXT_CODE_router.user.cannotDeleteSelf": "ไม่สามารถลบบัญชีที่กำลังเข้าสู่ระบบอยู่ได้",
   "TXT_CODE_router.user.deleteFailure": "ไม่สามารถลบข้อมูลผู้ใช้ได้",
   "TXT_CODE_router.user.existsUserName": "ชื่อผู้ใช้นี้มีคนใช้แล้ว",
   "TXT_CODE_router.user.installed": "บัญชีผู้ดูแลระบบถูกสร้างแล้วและไม่สามารถสร้างใหม่ได้",

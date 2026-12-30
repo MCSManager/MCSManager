@@ -5,7 +5,7 @@ import { $t } from "../i18n";
 import permission from "../middleware/permission";
 import validator from "../middleware/validator";
 import { getOperationLoggerOperator, operationLogger } from "../service/operation_logger";
-import { register } from "../service/passport_service";
+import { getUserUuid, register } from "../service/passport_service";
 import userSystem from "../service/user_service";
 
 const router = new Router({ prefix: "/auth" });
@@ -34,6 +34,13 @@ router.post(
 // Delete user
 router.del("/", permission({ level: ROLE.ADMIN }), async (ctx: Koa.ParameterizedContext) => {
   const uuids = ctx.request.body;
+  if (!Array.isArray(uuids)) {
+    throw new Error($t("TXT_CODE_router.user.deleteFailure"));
+  }
+  const currentUserUuid = getUserUuid(ctx);
+  if (currentUserUuid && uuids.includes(currentUserUuid)) {
+    throw new Error($t("TXT_CODE_router.user.cannotDeleteSelf"));
+  }
   try {
     for (const iterator of uuids) {
       const user = userSystem.getUserByUuid(iterator);

@@ -2999,6 +2999,7 @@
   "TXT_CODE_router.login.init": "[설치 패널] 패널 관리자 계정 초기화 중: {{userName}}",
   "TXT_CODE_router.login.nameOrPassError": "잘못된 계정 또는 비밀번호",
   "TXT_CODE_router.schedule.invalidName": "잘못된 프로젝트 작업 이름",
+  "TXT_CODE_router.user.cannotDeleteSelf": "현재 로그인된 계정은 삭제할 수 없습니다",
   "TXT_CODE_router.user.deleteFailure": "사용자 데이터 삭제를 완료할 수 없습니다.",
   "TXT_CODE_router.user.existsUserName": "이미 사용중인 이름입니다",
   "TXT_CODE_router.user.installed": "관리자 계정이 생성되었으므로 다시 생성할 수 없습니다.",

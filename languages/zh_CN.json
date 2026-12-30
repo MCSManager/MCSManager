@@ -2999,6 +2999,7 @@
   "TXT_CODE_router.login.init": "[安装面板] 正在初始化面板管理员账号: {{userName}}",
   "TXT_CODE_router.login.nameOrPassError": "账号或密码错误",
   "TXT_CODE_router.schedule.invalidName": "非法的计划任务名",
+  "TXT_CODE_router.user.cannotDeleteSelf": "无法删除当前登录的账号",
   "TXT_CODE_router.user.deleteFailure": "无法完成用户数据删除",
   "TXT_CODE_router.user.existsUserName": "用户名已经被占用",
   "TXT_CODE_router.user.installed": "管理员账号已经创建，不可重复创建",
