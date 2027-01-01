@@ -69,6 +69,23 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe("DiskLimitService du command", () => {
+  it("asks du for MB totals with the portable form", async () => {
+    execPromise.mockResolvedValueOnce({ stdout: "12\t/tmp/inst-portable\n", stderr: "" } as any);
+    const target = instance("portable");
+
+    const result = await service.checkDiskNow(
+      { instance: target, workspace: target.absoluteCwdPath(), maxSpace: 2 },
+      false
+    );
+
+    expect(execPromise).toHaveBeenCalledWith('du -sm "/tmp/inst-portable"');
+    expect(String(vi.mocked(execPromise).mock.calls[0][0])).not.toContain("--block-size");
+    expect(target.info.storageUsage).toBe(12 * MB);
+    expect(result).toEqual({ isFull: false, storageLimit: 2, storageUsage: 0.01 });
+  });
+});
+
 describe("DiskLimitService scan failures", () => {
   it.each([false, true])(
     "preserves direct scan errors and the last measurement (autoStop=%s)",

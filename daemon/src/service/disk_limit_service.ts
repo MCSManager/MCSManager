@@ -17,7 +17,7 @@ interface IDiskLimitItem {
   maxSpace: number;
 }
 
-// du -s --block-size=1M /docker-volumes/app1-logs | cut -f1
+// du -sm /docker-volumes/app1-logs | cut -f1
 class DiskLimitService {
   private readonly queue = new ConsumerQueue<IDiskLimitItem>(2048);
   private task: NodeJS.Timeout | null = null;
@@ -117,7 +117,7 @@ class DiskLimitService {
       return this.getCheckDefaultValue(instance, maxSpace);
     }
 
-    const command = `du -s --block-size=1M "${workspace}"`;
+    const command = `du -sm "${workspace}"`;
     const { stdout } = await execPromise(command);
 
     const diskUsageSizeMb = Number(String(stdout.split("/")[0]).replaceAll("\t", "").trim());
